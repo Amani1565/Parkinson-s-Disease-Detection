@@ -1,0 +1,425 @@
+from google.colab import drive
+drive.mount('/content/drive')
+import os, sys
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+%matplotlib inline
+importseaborn as sns
+sns.set()
+import warnings
+warnings.filterwarnings('ignore')
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn import svm
+from sklearn.metricsimport accuracy_score
+from plotly.offline import iplot
+import plotly as py
+os.getcwd()
+pd.set_option('display.max_rows',200)
+pd.set_option('display.max_columns',25)
+pd.set_option('display.width',200)
+df
+= pd.read_csv('/content/parkinsons.csv')
+df
+df.shape
+df.isnull().sum()
+df.dtypes
+for i in df.columns:
+print("******************************************", i ,
+"**************************************************")
+print()
+print(set(df[i].tolist()))
+print()
+df['status'].value_counts()
+df.info()
+def distplots(col):
+sns.distplot(df[col])
+plt.show()
+for
+i in list(df.columns)[1:]:
+distplots(i)
+def boxplots(col):
+sns.boxplot(df[col])
+30
+plt.show()
+for i in list(df.columns)[1:]:
+boxplots(i)
+x = df.drop(['status', 'name'], axis=1)
+y = df['status']
+x.head()
+y.head()
+from imblearn.over_sampling import RandomOverSampler
+ros = RandomOverSampler()
+x_ros, y_ros = ros.fit_resample(x, y)
+print(y.value_counts())
+print("############")
+print(y_ros.value_counts())
+from sklearn.preprocessing import MinMaxScaler
+scaler = MinMaxScaler((-1,1))
+x = scaler.fit_transform(x_ros)
+y = y_ros
+x.shape
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+data = pd.read_csv("/content/parkinsons.csv")
+print(data.head())
+data.columns = data.columns.str.strip()
+pca = PCA(.95)
+x_pca = pca.fit_transform(x)
+print(x.shape)
+print(x_pca.shape)
+components = [f'P{i}' for i in range(1, 11)]
+pd.DataFrame(x_pca)
+from sklearn.model_selection import train_test_split
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=1 )
+from sklearn.metrics import confusion_matrix, classification_report, accuracy_score
+list_met = []
+list_accuracy = []
+# Model 1
+# Logistic Regression
+from sklearn.linear_model import LogisticRegression
+classifier = LogisticRegression(C=0.4, max_iter=1000, solver='liblinear')
+lr = classifier.fit(x_train, y_train)
+# Prediction
+y_pred = classifier.predict(x_test)
+# Accuarcy
+accuracy_LR = accuracy_score(y_test, y_pred)
+# Model 2
+from sklearn.tree import DecisionTreeClassifier
+31
+classifier2
+= DecisionTreeClassifier(random_state=14)
+dt = classifier2.fit(x_train, y_train)
+# prediction
+y_pred2
+= classifier2.predict(x_test)
+# evaluation
+accuracy_DT
+= accuracy_score(y_test, y_pred2)
+# Model 3 # criteria - gini
+from sklearn.ensemble import RandomForestClassifier
+classifier3
+= RandomForestClassifier(random_state=14)
+rfi = classifier3.fit(x_train, y_train)
+#prediction
+y_pred3
+= classifier3.predict(x_test)
+# evaluation
+accuracy_RFI
+= accuracy_score(y_test, y_pred3)
+# Model 4
+classifier4
+= RandomForestClassifier(criterion='entropy', random_state=14)
+rfe = classifier4.fit(x_train, y_train)
+# predict
+y_pred4
+= classifier4.predict(x_test)
+# evaluation
+accuracy_RFE
+= accuracy_score(y_test, y_pred4)
+# Model 5
+from sklearn.svm import SVC
+model_svm = SVC()
+SVM
+= model_svm.fit(x_train, y_train)
+#prediction
+y_pred5
+= model_svm.predict(x_test)
+# evaluation
+accuracy_SVC
+= accuracy_score(y_test, y_pred5)
+# Model 6
+from sklearn.neighborsimport KNeighborsClassifier
+model_knn = KNeighborsClassifier()
+knn
+= model_knn.fit(x_train, y_train)
+#prediction
+pred_knn
+= model_knn.predict(x_test)
+# evaluation
+accuracy_knn
+= accuracy_score(y_test, pred_knn)
+# model 7
+from sklearn.naive_bayes import GaussianNB
+gnb = GaussianNB()
+gnb
+= gnb.fit(x_train, y_train)
+# prediction
+pred_gnb
+= gnb.predict(x_test)
+# evaluation
+32
+accuracy_GNB = accuracy_score(y_test, pred_gnb)
+# model 8
+from sklearn.naive_bayes import BernoulliNB
+model = BernoulliNB() bnb = model.fit(x_train, y_train)
+# prediction
+pred_bnb = bnb.predict(x_test)
+# evaluation
+accuracy_BNB = accuracy_score(y_test, pred_bnb)
+# combining all the above model by using voting classifier model
+from sklearn.ensemble import VotingClassifier
+evc = VotingClassifier(estimators = [('lr', lr), ('DT', dt), ('RFI', rfi),('RFE', rfe), ('SVC', SVM), ('KNN',
+knn),('GNB', gnb), ('BNB', bnb)], voting = 'hard', flatten_transform=True)
+model_evc = evc.fit(x_train, y_train)
+# prediction
+pred_evc = evc.predict(x_test)
+# evaluation
+accuracy_evc = accuracy_score(y_test, pred_evc)
+list1 = ["Logistic Regression",'Decision Tree','RandomForest ', 'RandomForest Entropy', 'Support
+Vector','K Nearest Neighbors','GuassionNB','BernoulliNB','Voting Classifier']
+list2 = [accuracy_LR,accuracy_DT,accuracy_RFI,accuracy_RFE,accuracy_SVC,accuracy_knn,
+accuracy_GNB,accuracy_BNB, accuracy_evc]
+list3 = [classifier,classifier2,classifier3,classifier4,model_svm,model_knn, gnb,model,model_evc]
+df_accuracy = pd.DataFrame({'Method Used' :list1, "Accuracy" :list2})
+print(df_accuracy)
+#charts = sns.barplot(x='Method Used', y = 'Accuracy', data=df_accuracy)
+#charts.set_xticklabels(charts.get_xticklabels(), rotation=90)
+#print(charts)
+from xgboost import XGBClassifier
+model_xgb = XGBClassifier()
+model_xgb.fit(x_train, y_train)
+y_pred_xgb = model_xgb.predict(x_test)
+print(accuracy_score(y_test, y_pred_xgb))
+# randomForest entropy
+y_pred4_train = classifier4.predict(x_train)
+y_pred4_test = classifier4.predict(x_test)
+# KNN
+pred_knn_train = model_knn.predict(x_train)
+pred_knn_test = model_knn.predict(x_test)
+print(confusion_matrix(y_train, y_pred4_train))
+print("***************"*5)
+print(confusion_matrix(y_test, y_pred4_test))
+print(classification_report(y_train, y_pred4_train))
+print("***************"*5)
+print(classification_report(y_test, y_pred4_test))
+print(confusion_matrix(y_train,pred_knn_train))
+33
+print("***************"*5)
+print(confusion_matrix(y_test, pred_knn_test))
+print(classification_report(y_train,pred_knn_train))
+print("***************"*5)
+print(classification_report(y_test, pred_knn_test))
+import pandas as pd
+import seaborn as sns
+from sklearn.metrics import accuracy_score
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier, VotingClassifier
+from sklearn.svm import SVC
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.naive_bayes import GaussianNB, BernoulliNB
+from sklearn.model_selection import train_test_split x_train, x_test, y_train, y_test = train_test_split(x, y,
+test_size=0.2, random_state=1 )
+# Define your data (x_train, x_test, y_train, y_test)
+# Make sure you have loaded your data into these variables before running this script.
+# Model 1 - Logistic Regression
+classifier = LogisticRegression(C=0.4, max_iter=1000, solver='liblinear')
+lr = classifier.fit(x_train, y_train) y_pred = classifier.predict(x_test)
+accuracy_LR = accuracy_score(y_test, y_pred)
+# Model 2 - Decision Tree
+classifier2 = DecisionTreeClassifier(random_state=14)
+dt = classifier2.fit(x_train, y_train)
+y_pred2 = classifier2.predict(x_test)
+accuracy_DT = accuracy_score(y_test, y_pred2)
+# Model 3 - Random Forest with Gini criterion
+classifier3 = RandomForestClassifier(random_state=14)
+rfi = classifier3.fit(x_train, y_train)
+y_pred3 = classifier3.predict(x_test)
+accuracy_RFI = accuracy_score(y_test, y_pred3)
+# Model 4 - Random Forest with Entropy criterion
+classifier4 = RandomForestClassifier(criterion='entropy', random_state=14)
+rfe = classifier4.fit(x_train, y_train)
+y_pred4 = classifier4.predict(x_test)
+accuracy_RFE = accuracy_score(y_test, y_pred4)
+# Model 5 - Support Vector Machine (SVM)
+model_svm = SVC()
+SVM = model_svm.fit(x_train, y_train)
+34
+y_pred5 = model_svm.predict(x_test)
+accuracy_SVC = accuracy_score(y_test, y_pred5)
+# Model 6 - K-Nearest Neighbors (KNN)
+model_knn = KNeighborsClassifier()
+knn = model_knn.fit(x_train, y_train)
+pred_knn = model_knn.predict(x_test)
+accuracy_knn = accuracy_score(y_test, pred_knn)
+# Model 7 - Gaussian Naive Bayes
+gnb = GaussianNB() gnb = gnb.fit(x_train, y_train)
+pred_gnb = gnb.predict(x_test)
+accuracy_GNB = accuracy_score(y_test, pred_gnb)
+# Model 8 - Bernoulli Naive Bayes
+model = BernoulliNB()
+bnb = model.fit(x_train, y_train)
+pred_bnb = bnb.predict(x_test)
+accuracy_BNB = accuracy_score(y_test, pred_bnb)
+# Combine all the above models using a Voting Classifier
+evc = VotingClassifier(estimators=[ ('LR', lr), ('DT', dt), ('RFI', rfi), ('RFE', rfe), ('SVC', SVM), ('KNN',
+knn), ('GNB', gnb), ('BNB', bnb) ], voting='hard', flatten_transform=True)
+model_evc = evc.fit(x_train, y_train)
+pred_evc = evc.predict(x_test)
+accuracy_evc = accuracy_score(y_test, pred_evc)
+# Create lists for method names and accuracies
+list1 = ["Logistic Regression", 'Decision Tree', 'RandomForest ', 'RandomForest Entropy', 'Support
+Vector', 'K Nearest Neighbors', 'GuassionNB', 'BernoulliNB', 'Voting Classifier']
+list2 = [accuracy_LR, accuracy_DT, accuracy_RFI, accuracy_RFE, accuracy_SVC, accuracy_knn,
+accuracy_GNB, accuracy_BNB, accuracy_evc]
+# Create a DataFrame to store method names and their corresponding accuracies
+df_accuracy = pd.DataFrame({'Method Used': list1, "Accuracy": list2})
+# Visualize the accuracy of each model using a bar plot
+#charts = sns.barplot(x='Method Used', y='Accuracy', data=df_accuracy)
+#charts.set_xticklabels(charts.get_xticklabels(), rotation=90) print(df_accuracy)
+#print(charts)
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier, VotingClassifier
+35
+from sklearn.svm import SVC
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.naive_bayes import GaussianNB, BernoulliNB import seaborn as sns
+# Load the dataset
+data = pd.read_csv("/content/parkinsons.csv")
+x=data.drop(columns=['name','status'], axis=1)
+y = data['status']
+# Split the data into training and testing sets
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=1)
+# Model Building
+list_met = []
+list_accuracy = []
+# Model 1 - Logistic Regression
+classifier = LogisticRegression(C=0.4, max_iter=1000, solver='liblinear')
+lr = classifier.fit(x_train, y_train)
+y_pred = classifier.predict(x_test)
+accuracy_LR = accuracy_score(y_test, y_pred)
+# Model 2 - Decision Tree
+classifier2 = DecisionTreeClassifier(random_state=14)
+dt = classifier2.fit(x_train, y_train) y_pred2 = classifier2.predict(x_test)
+accuracy_DT = accuracy_score(y_test, y_pred2)
+# Model 3 - Random Forest with Gini criterion
+classifier3 = RandomForestClassifier(random_state=14)
+rfi = classifier3.fit(x_train, y_train) y_pred3 = classifier3.predict(x_test)
+accuracy_RFI = accuracy_score(y_test, y_pred3)
+# Model 4 - Random Forest with Entropy criterion
+classifier4 = RandomForestClassifier(criterion='entropy', random_state=14)
+rfe = classifier4.fit(x_train, y_train)
+y_pred4 = classifier4.predict(x_test)
+accuracy_RFE = accuracy_score(y_test, y_pred4)
+# Model 5 - Support Vector Machine (SVM)
+model_svm = SVC()
+SVM = model_svm.fit(x_train, y_train)
+y_pred5 = model_svm.predict(x_test)
+accuracy_SVC = accuracy_score(y_test, y_pred5)
+# Model 6 - K-Nearest Neighbors (KNN)
+model_knn = KNeighborsClassifier()
+knn = model_knn.fit(x_train, y_train)
+pred_knn = model_knn.predict(x_test)
+accuracy_knn = accuracy_score(y_test, pred_knn)
+36
+# Model 7 - Gaussian Naive Bayes
+gnb = GaussianNB() gnb = gnb.fit(x_train, y_train)
+pred_gnb = gnb.predict(x_test)
+accuracy_GNB = accuracy_score(y_test, pred_gnb)
+# Model 8 - Bernoulli Naive Bayes
+model = BernoulliNB() bnb = model.fit(x_train, y_train)
+pred_bnb = bnb.predict(x_test)
+accuracy_BNB = accuracy_score(y_test, pred_bnb)
+# Combine all the above models using a Voting Classifier
+evc = VotingClassifier(estimators=[ ('LR', lr), ('DT', dt), ('RFI', rfi), ('RFE', rfe), ('SVC', SVM), ('KNN',
+knn), ('GNB', gnb), ('BNB', bnb) ], voting='hard', flatten_transform=True)
+model_evc = evc.fit(x_train, y_train)
+pred_evc = evc.predict(x_test)
+accuracy_evc = accuracy_score(y_test, pred_evc)
+# Create lists for method names and accuracies
+list1 = ["Logistic Regression", 'Decision Tree', 'RandomForest ', 'RandomForest Entropy', 'Support
+Vector', 'K Nearest Neighbors', 'GuassionNB', 'BernoulliNB', 'Voting Classifier']
+list2 = [accuracy_LR, accuracy_DT, accuracy_RFI, accuracy_RFE, accuracy_SVC, accuracy_knn,
+accuracy_GNB, accuracy_BNB, accuracy_evc]
+# Create a DataFrame to store method names and their corresponding accuracies
+df_accuracy = pd.DataFrame({'Method Used': list1, "Accuracy": list2})
+print(df_accuracy)
+#print(charts)
+input_data=
+(197.07600,206.89600,192.05500,0.00289,0.00001,0.00166,0.00168,0.00498,0.01098,0.09700,0.00563,
+0.00680,0.00802,0.01689,0.00339,26.77500,0.422229,0.741367,-
+7.348300,0.177551,1.743867,0.085569)
+# changing input data to a numpy array
+input_data_as_numpy_array = np.asarray(input_data)
+# reshape the numpy array
+input_data_reshaped = input_data_as_numpy_array.reshape(1,-1)
+# standardize the data
+std_data = scaler.transform(input_data_reshaped)
+prediction = model.predict(std_data)
+print(prediction)
+if (prediction[0] == 0):
+print("The Person does not have Parkinsons Disease")
+else:
+print("The Person has Parkinsons")
+input_data=
+37
+(199.22800,209.51200,192.09100,0.00241,0.00001,0.00134,0.00138,0.00402,0.01015,0.08900,0.00504,
+0.00641,0.00762,0.01513,0.00167,30.94000,0.432439,0.742055,-
+7.682587,0.173319,2.103106,0.068501)
+# changing input data to a numpy array
+input_data_as_numpy_array = np.asarray(input_data)
+# reshape the numpy array
+input_data_reshaped = input_data_as_numpy_array.reshape(1,-1)
+# standardize the data
+std_data = scaler.transform(input_data_reshaped)
+prediction = model.predict(std_data)
+print(prediction)
+if (prediction[0] == 0):
+print("The Person does not have Parkinsons Disease")
+else:
+print("The Person has Parkinsons")
+input_data=
+(122.40000,148.65000,113.81900,0.00968,0.00008,0.00465,0.00696,0.01394,0.06134,0.62600,0.03134,
+0.04518,0.04368,0.09403,0.01929,19.08500,0.458359,0.819521,-
+4.075192,0.335590,2.486855,0.368674)
+# changing input data to a numpy array
+input_data_as_numpy_array = np.asarray(input_data)
+# reshape the numpy array
+input_data_reshaped = input_data_as_numpy_array.reshape(1,-1)
+# standardize the data
+std_data = scaler.transform(input_data_reshaped)
+prediction = model.predict(std_data)
+print(prediction) if (prediction[0] == 0):
+print("The Person does not have Parkinsons Disease")
+else:
+print("The Person has Parkinsons")
+input_data=
+(120.26700,137.24400,114.82000,0.00333,0.00003,0.00155,0.00202,0.00466,0.01608,0.14000,0.00779,
+0.00937,0.01351,0.02337,0.00607,24.88600,0.596040,0.764112,-
+5.634322,0.257682,1.854785,0.211756)
+# changing input data to a numpy array
+input_data_as_numpy_array = np.asarray(input_data)
+# reshape the numpy array
+input_data_reshaped = input_data_as_numpy_array.reshape(1,-1)
+# standardize the data
+std_data = scaler.transform(input_data_reshaped)
+38
+prediction = model.predict(std_data)
+print(prediction)
+if (prediction[0] == 0):
+print("The Person does not have Parkinsons Disease")
+else:
+print("The Person has Parkinsons")
+accuracies = [accuracy_LR, accuracy_DT, accuracy_RFI, accuracy_RFE, accuracy_SVC, accuracy_knn,
+accuracy_GNB, accuracy_BNB, accuracy_evc]
+accuracies_list = np.array(accuracies).reshape(1, -1)
+combined_data = np.hstack((x_train, np.repeat(accuracies_list, len(x_train), axis=0)))
+ scaler = StandardScaler()
+ input_data_scaled = scaler.fit_transform(combined_data)
+ tabnn = MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=500, activation='relu', solver='adam',
+random_state=1)
+ tabnn.fit(input_data_scaled, y_train)
+ combined_test_data = np.hstack((x_test, np.repeat(accuracies_list, len(x_test), axis=0)))
+input_test_data_scaled = scaler.transform(combined_test_data)
+y_pred_tabnn = tabnn.predict(input_test_data_scaled
+accuracy_tabnn = accuracy_score(y_test, y_pred_tabnn)
+print(f"Accuracy of TABNN: {accuracy_tabnn}")
